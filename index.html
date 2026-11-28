@@ -297,7 +297,7 @@ main{padding-bottom:10px}
         <div class="grp"><span>01</span> — Doğum yeri</div>
         <div class="grid2">
           <div class="field"><label for="fCountry">Ülke</label><input type="text" id="fCountry" maxlength="60" autocomplete="off" placeholder="Türkiye" /></div>
-          <div class="field"><label for="fCity">İl</label><input type="text" id="fCity" maxlength="60" autocomplete="off" placeholder="Van" /></div>
+          <div class="field"><label for="fCity">İl</label><input type="text" id="fCity" maxlength="60" autocomplete="off" placeholder="istanbul" /></div>
         </div>
         <p class="hint" style="margin:-8px 0 18px;font-size:.78rem;color:#7d7285">Ülke ve il birlikte doldurulmalıdır.</p>
 
@@ -667,13 +667,13 @@ function runSelfTests() {
   t('Türkçe karakterler doğru tanınır (ı≠i, ş, ğ, ç, ö, ü)', () => letters('ıiŞğçöü').join('') === 'Iİ' + 'ŞĞÇÖÜ' && letterValue('I') === 12 && letterValue('İ') === 27);
   t('Aynı doğum günü aynı kayıt sınıfını verir', () => modeHasnen({ ...base, birth: '1990-01-14', colorId: 3 }).record.id === modeHasnen({ ...base, birth: '2010-11-14', colorId: 9 }).record.id);
   t('31. gün 31 numaralı kaydı seçer', () => modeHasnen({ ...base, birth: '2000-12-31', colorId: 1 }).record.id === 31);
-  t('Renk değişince yalnızca renk katsayısı etkilenir', () => { const a = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', colorId: 2 }), b = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', colorId: 19 }); return a.P === b.P && a.L === b.L && a.C !== b.C; });
+  t('Renk değişince yalnızca renk katsayısı etkilenir', () => { const a = modeHasnen({ ...base, country: 'Türkiye', city: 'İstanbul', colorId: 2 }), b = modeHasnen({ ...base, country: 'Türkiye', city: 'İstanbul', colorId: 19 }); return a.P === b.P && a.L === b.L && a.C !== b.C; });
   t('Doğum saati değişince hedef saat değişir', () => { const a = modeHasnen({ ...base, time: '03:15' }), b = modeHasnen({ ...base, time: '19:35' }); return a.target.getHours() === 3 && a.target.getMinutes() === 15 && b.target.getHours() === 19 && b.target.getMinutes() === 35; });
   t('Boş doğum saati 00:00 üretir', () => { const a = modeHasnen({ ...base, colorId: 5 }); return a.target.getHours() === 0 && a.target.getMinutes() === 0; });
   t('Hes ve Sehna aynı temel yaşam süresini verir', () => modeHes(base).L === modeSehna(base).L);
   t('Ek katsayı olmadan Hasnen, Hes sonucunu değiştirmez', () => modeHasnen(base).LH === modeHes(base).L);
-  t('FNV-1a("türkiye|van") = 3229633721, P = −0.28', () => { const h = fnv1a32('türkiye|van'); return h === 3229633721 && Math.abs((h % 401) / 100 - 2 + 0.28) < 1e-9; });
-  t('Örnek Hasnen: C=1.5, L_H=74, hedef 14.05.2075', () => { const r = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', time: '03:15', colorId: 20 }); return r.C === 1.5 && r.LH === 74 && fmtDate(r.target) === '14.05.2075' && r.record.id === 14; });
+  t('FNV-1a("türkiye|istanbul") = 3229633721, P = −0.28', () => { const h = fnv1a32('türkiye|istanbul'); return h === 3229633721 && Math.abs((h % 401) / 100 - 2 + 0.28) < 1e-9; });
+  t('Örnek Hasnen: C=1.5, L_H=74, hedef 14.05.2075', () => { const r = modeHasnen({ ...base, country: 'Türkiye', city: 'istanbul', time: '03:15', colorId: 20 }); return r.C === 1.5 && r.LH === 74 && fmtDate(r.target) === '14.05.2075' && r.record.id === 14; });
   t('Sehna örneği: 47 yıl 5 ay 16 gün', () => { const r = modeSehna(base, new Date(2026, 10, 28, 12, 0, 0)); return r.diff.y === 47 && r.diff.mo === 5 && r.diff.d === 16; });
   t('29 Şubat doğumu: artık olmayan hedef yıl 28 Şubat olur', () => { const d = targetDate({ y: 2000, m: 2, d: 29 }, 73, 0, 0); return d.getMonth() === 1 && d.getDate() === 28; });
   t('Geçmiş hedefte sayaç negatif göstermez', () => { const z = calendarDiff(new Date(2030, 0, 1), new Date(2020, 0, 1)); return Object.values(z).every(v => v === 0); });
