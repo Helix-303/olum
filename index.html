@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="HEXTAGON — Kurgusal Ölüm Tarihi Simülatörü. Hes, Sehna ve Hasnen modlarıyla deterministik, tamamen kurgusal arşiv kayıtları." />
+<meta name="theme-color" content="#09070F" />
+<title>HEXTAGON · Kurgusal Ölüm Tarihi Simülatörü</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4l24 14v28L32 60 8 46V18z' fill='%2309070F' stroke='%238052C7' stroke-width='4'/%3E%3Cpath d='M32 20l12 7v14l-12 7-12-7V27z' fill='%23B58AEF'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#09070F; --card:#160F20; --surface:#21172E; --accent:#8052C7; --glow:#B58AEF;
+  --text:#EAE2F1; --muted:#A69BAD; --line:#39264E; --danger:#E58A9B;
+  --serif:'Cinzel','Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;min-height:100vh;
+  background-image:
+    radial-gradient(60rem 30rem at 50% -8rem,rgba(128,82,199,.22),transparent 70%),
+    radial-gradient(40rem 24rem at 100% 60%,rgba(128,82,199,.08),transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .6 0 0 0 0 .9 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment:fixed;
+  overflow-x:hidden;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px;border-radius:4px}
+[hidden]{display:none!important}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(9,7,15,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:700;letter-spacing:.22em;font-size:1.05rem;color:var(--text);text-decoration:none;background:none}
+.logo svg{width:28px;height:28px}
+nav.main{display:flex;align-items:center;gap:26px}
+nav.main a{color:var(--muted);text-decoration:none;font-size:.88rem;letter-spacing:.06em;transition:color .25s}
+nav.main a:hover{color:var(--text)}
+.ver{font-family:var(--mono);font-size:.72rem;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:999px}
+.burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;align-items:center;justify-content:center}
+.burger svg{width:20px;height:20px}
+
+/* Hero */
+.hero{text-align:center;padding:64px 0 28px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.3em;color:var(--glow);text-transform:uppercase}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,9vw,5.2rem);letter-spacing:.16em;line-height:1.1;margin:14px 0 6px;
+  background:linear-gradient(180deg,#F4EEFA 20%,#B58AEF 120%);-webkit-background-clip:text;background-clip:text;color:transparent;text-indent:.16em}
+.hero h2{font-family:var(--serif);font-weight:500;font-size:clamp(.95rem,3vw,1.3rem);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.hero p.lead{max-width:560px;margin:22px auto 0;color:var(--muted)}
+.rule{display:flex;align-items:center;gap:14px;max-width:340px;margin:26px auto 0;color:var(--line)}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor}
+.rule i{width:8px;height:8px;background:var(--accent);transform:rotate(45deg)}
+
+/* Mode cards */
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px;text-align:left}
+.mode{position:relative;display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card),#110b19);border-radius:14px;text-align:left;transition:border-color .3s,transform .3s,box-shadow .3s;min-height:44px}
+.mode:hover{border-color:#5a3a82;transform:translateY(-2px)}
+.mode[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 12px 40px -12px rgba(128,82,199,.55)}
+.mode .no{font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.2em}
+.mode .ico{width:46px;height:46px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--glow)}
+.mode[aria-checked="true"] .ico{border-color:var(--accent)}
+.mode .ico svg{width:26px;height:26px}
+.mode h3{font-family:var(--serif);font-size:1.5rem;letter-spacing:.14em}
+.mode p{color:var(--muted);font-size:.92rem}
+.mode .need{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:.74rem;color:var(--muted);letter-spacing:.04em}
+.mode .tick{position:absolute;top:18px;right:18px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.mode[aria-checked="true"] .tick{background:var(--accent);border-color:var(--accent)}
+.mode[aria-checked="true"] .tick::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 30px;border-radius:10px;font-family:var(--serif);font-weight:600;letter-spacing:.2em;font-size:.92rem;text-transform:uppercase;transition:transform .2s,box-shadow .3s,background .3s,border-color .3s}
+.btn.primary{background:linear-gradient(180deg,#9667DB,var(--accent));color:#fff;box-shadow:0 8px 28px -8px rgba(128,82,199,.8),inset 0 1px 0 rgba(255,255,255,.2)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 34px -8px rgba(181,138,239,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.ghost{border:1px solid var(--line);color:var(--text);background:rgba(33,23,46,.5)}
+.btn.ghost:hover{border-color:var(--accent)}
+.btn.small{min-height:44px;padding:0 18px;font-size:.78rem}
+.cta{margin-top:30px;text-align:center}
+.notice{margin:22px auto 0;max-width:620px;text-align:center;font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 18px;background:rgba(22,15,32,.7)}
+.notice b{color:var(--glow);font-weight:500;letter-spacing:.1em}
+
+/* Panels */
+.panel{max-width:720px;margin:40px auto 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tab{min-height:48px;border-radius:8px;font-family:var(--serif);letter-spacing:.16em;font-size:.88rem;color:var(--muted);transition:all .25s}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--surface);color:#fff;box-shadow:inset 0 0 0 1px var(--accent)}
+.card{background:linear-gradient(180deg,var(--card),#120c1a);border:1px solid var(--line);border-radius:16px;padding:30px;margin-top:16px;position:relative}
+.card .kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.24em;color:var(--glow)}
+.card h2.title{font-family:var(--serif);font-size:1.6rem;letter-spacing:.1em;margin:6px 0 4px}
+.card p.sub{color:var(--muted);font-size:.92rem;margin-bottom:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;min-width:0}
+.field label,.legend{font-size:.8rem;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.field .hint{font-size:.78rem;color:#7d7285}
+input[type=text],input[type=date]{width:100%;min-height:50px;padding:0 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;transition:border-color .25s,box-shadow .25s;color-scheme:dark}
+input::placeholder{color:#5f5568}
+input:hover{border-color:#52376f}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(128,82,199,.28)}
+input.invalid{border-color:var(--danger);box-shadow:0 0 0 3px rgba(229,138,155,.15)}
+input.mono{font-family:var(--mono);letter-spacing:.1em}
+fieldset.extra{border:1px dashed #4a3366;border-radius:12px;padding:20px 18px 6px;margin:6px 0 18px;background:rgba(33,23,46,.35);min-width:0}
+fieldset.extra legend{padding:0 10px;font-family:var(--mono);font-size:.72rem;letter-spacing:.22em;color:var(--glow)}
+.extra .grp{font-family:var(--mono);font-size:.78rem;color:var(--text);margin-bottom:8px;letter-spacing:.04em}
+.extra .grp span{color:var(--glow)}
+.colors{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.72rem;color:var(--muted);min-height:64px;transition:border-color .2s,color .2s}
+.sw:hover{border-color:#5a3a82;color:var(--text)}
+.sw i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:block}
+.sw[aria-checked="true"]{border-color:var(--glow);color:#fff;box-shadow:0 0 0 1px var(--glow)}
+.sw small{font-family:var(--mono);font-size:.62rem;opacity:.6}
+.colors.invalid{outline:1px solid var(--danger);outline-offset:4px;border-radius:10px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.actions .primary{flex:1;min-width:200px}
+.errbox{border:1px solid rgba(229,138,155,.5);background:rgba(229,138,155,.08);border-radius:10px;padding:14px 16px;margin-bottom:18px;font-size:.88rem}
+.errbox b{display:block;color:var(--danger);font-family:var(--mono);font-size:.74rem;letter-spacing:.2em;margin-bottom:6px;font-weight:500}
+.errbox ul{padding-left:18px;color:#f1c9d1}
+
+/* Loader */
+.loader{max-width:560px;margin:90px auto 0;border:1px solid var(--line);background:rgba(10,7,16,.9);border-radius:14px;padding:26px;font-family:var(--mono);font-size:.9rem;min-height:190px}
+.loader .bar{height:2px;background:var(--line);margin-bottom:20px;overflow:hidden;border-radius:2px}
+.loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--glow));animation:fill 1.25s ease-out forwards}
+.loader p{color:var(--muted);opacity:0;transform:translateY(4px);animation:line .35s ease-out forwards;padding:3px 0}
+.loader p::before{content:"> ";color:var(--accent)}
+.loader p:nth-of-type(1){animation-delay:.05s}
+.loader p:nth-of-type(2){animation-delay:.45s}
+.loader p:nth-of-type(3){animation-delay:.85s;color:var(--glow)}
+@keyframes fill{to{width:100%}}
+@keyframes line{to{opacity:1;transform:none}}
+.cursor{display:inline-block;width:8px;height:1em;background:var(--glow);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* Result doc */
+.doc{position:relative;margin-top:22px;border:1px solid #4a3366;border-radius:6px;padding:38px 30px 30px;background:
+  linear-gradient(180deg,rgba(33,23,46,.9),rgba(22,15,32,.95));box-shadow:0 30px 80px -30px rgba(128,82,199,.45);animation:rise .7s ease-out both}
+.doc::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:3px;pointer-events:none}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.doc .kicker{font-family:var(--mono);font-size:.74rem;letter-spacing:.28em;color:var(--glow);text-align:center}
+.doc .owner{text-align:center;color:var(--muted);font-size:.88rem;margin-top:6px;letter-spacing:.1em;word-break:break-word}
+.big{font-family:var(--mono);font-weight:500;font-size:clamp(2.6rem,12vw,5rem);text-align:center;margin-top:18px;line-height:1.1;color:#fff;text-shadow:0 0 40px rgba(181,138,239,.45)}
+.big small{font-size:.38em;letter-spacing:.2em;color:var(--glow);margin-left:8px}
+.caption{text-align:center;font-family:var(--serif);letter-spacing:.22em;font-size:.78rem;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
+.meta div{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:rgba(9,7,15,.5);min-width:0}
+.meta dt{font-size:.68rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.meta dd{font-family:var(--mono);font-size:.96rem;margin-top:2px;word-break:break-word}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}
+.units.six{grid-template-columns:repeat(6,1fr)}
+.unit{border:1px solid var(--line);border-radius:10px;padding:14px 4px 10px;text-align:center;background:rgba(9,7,15,.6)}
+.unit b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.unit span{font-size:.66rem;letter-spacing:.2em;color:var(--glow);font-family:var(--serif)}
+.rec{margin-top:22px;border:1px solid var(--accent);border-radius:10px;padding:16px 18px;background:rgba(128,82,199,.1)}
+.rec .no{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--glow)}
+.rec h3{font-family:var(--serif);font-size:1.25rem;margin:2px 0;letter-spacing:.04em}
+.rec p{color:var(--muted);font-size:.9rem}
+.stamp{margin-top:24px;text-align:center;font-size:.76rem;color:var(--muted);letter-spacing:.08em}
+.stamp b{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:3px 10px;margin-bottom:6px;font-family:var(--mono);color:var(--glow);letter-spacing:.2em;font-weight:500;transform:rotate(-2deg)}
+.calc{margin-top:20px}
+.calc details{border:1px solid var(--line);border-radius:8px;background:rgba(9,7,15,.4)}
+.calc summary{padding:12px 14px;font-size:.8rem;letter-spacing:.1em;color:var(--muted);cursor:pointer;min-height:44px;display:flex;align-items:center}
+.calc pre{font-family:var(--mono);font-size:.78rem;line-height:1.75;padding:0 14px 14px;color:var(--text);white-space:pre-wrap;word-break:break-word}
+.note{margin-top:14px;font-size:.84rem;color:var(--muted);text-align:center}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.switcher{margin-top:30px;text-align:center}
+.switcher .lbl{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
+
+/* Archive section */
+.archive{margin-top:90px;padding-top:50px;border-top:1px solid var(--line)}
+.archive h2.sec{font-family:var(--serif);letter-spacing:.2em;text-align:center;font-size:1.3rem;font-weight:600}
+.archive .sec-sub{text-align:center;color:var(--muted);font-size:.9rem;max-width:560px;margin:8px auto 28px}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.acc details{border:1px solid var(--line);background:var(--card);border-radius:12px;overflow:hidden}
+.acc details[open]{border-color:#52376f}
+.acc summary{list-style:none;padding:16px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;font-family:var(--serif);letter-spacing:.12em;font-size:.9rem}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";font-family:var(--mono);color:var(--glow);font-size:1.2rem;transition:transform .25s}
+.acc details[open] summary::after{transform:rotate(45deg)}
+.acc .body{padding:2px 18px 18px;color:var(--muted);font-size:.9rem}
+.acc .body p+p{margin-top:10px}
+.acc code,.formula{font-family:var(--mono);font-size:.82rem;color:var(--text)}
+.formula{display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:pre}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0;background:var(--bg);font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.chip b{display:block;color:var(--text);font-family:var(--serif);font-size:1rem}
+.reclist{list-style:none;display:grid;gap:4px;font-size:.84rem}
+.reclist li{display:grid;grid-template-columns:30px 1fr;gap:6px}
+.reclist li span{font-family:var(--mono);color:var(--glow)}
+.tests{list-style:none;margin-top:10px;display:grid;gap:4px;font-size:.82rem}
+.tests li{display:grid;grid-template-columns:22px 1fr;gap:4px}
+.tests .ok{color:#8fd9a8}.tests .no{color:var(--danger)}
+footer.foot{margin-top:70px;border-top:1px solid var(--line);padding:30px 0 40px;text-align:center;color:var(--muted);font-size:.8rem}
+footer.foot .logo{justify-content:center;margin-bottom:10px;font-size:.9rem}
+footer.foot p{max-width:620px;margin:6px auto 0}
+main{padding-bottom:10px}
+
+/* Responsive */
+@media (max-width:860px){
+  .modes{grid-template-columns:1fr}
+  .mode{padding:20px}
+  .acc{grid-template-columns:1fr}
+  .units.six{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:760px){
+  .burger{display:inline-flex}
+  .ver{display:none}
+  nav.main{position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;background:rgba(9,7,15,.97);border-bottom:1px solid var(--line);display:none;padding:6px 20px 12px}
+  nav.main.open{display:flex}
+  nav.main a{padding:14px 0;border-bottom:1px solid rgba(57,38,78,.5);min-height:44px}
+  nav.main a:last-child{border:0}
+  .hero{padding-top:40px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  .card{padding:22px 16px}
+  .grid2{grid-template-columns:1fr;gap:0}
+  .colors{grid-template-columns:repeat(4,1fr)}
+  .meta{grid-template-columns:1fr}
+  .doc{padding:34px 16px 24px}
+  .tab{font-size:.78rem;letter-spacing:.08em}
+  .actions .btn,.res-actions .btn{width:100%}
+  .btn{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#top" class="logo" id="logoLink" aria-label="HEXTAGON ana sayfa">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l24 14v28L32 60 8 46V18z" fill="#09070F" stroke="#8052C7" stroke-width="3.5"/><path d="M32 20l12 7v14l-12 7-12-7V27z" fill="#B58AEF"/></svg>
+      HEXTAGON
+    </a>
+    <nav class="main" id="nav" aria-label="Ana gezinme">
+      <a href="#top" data-go="home">Modlar</a>
+      <a href="#arsiv">Arşiv</a>
+      <a href="#hakkinda">Hakkında</a>
+      <a href="#gizlilik">Gizlilik</a>
+    </nav>
+    <span class="ver" id="verBadge">HEX 1.0.0</span>
+    <button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false" aria-controls="nav">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="viewHome" class="hero" aria-labelledby="h1">
+    <div class="eyebrow">Kayıt Arşivi · Sürüm 1.0</div>
+    <h1 id="h1">HEXTAGON</h1>
+    <h2>Ölüm Tarihi Simülatörü</h2>
+    <p class="lead">Adının harflerinden, doğum gününün takviminden ve sabit indekslerden süzülen kurgusal bir arşiv kaydı. Aynı bilgiler, her zaman aynı sonuç.</p>
+    <div class="rule" aria-hidden="true"><i></i></div>
+
+    <div class="modes" role="radiogroup" aria-label="Hesaplama modu" id="modeCards"></div>
+
+    <div class="cta"><button class="btn primary" id="startBtn">Başla</button></div>
+    <div class="notice"><b>KURGUSAL SİMÜLASYON</b> · Gerçek yaşam süresini veya ölüm zamanını tahmin etmez.</div>
+  </section>
+
+  <!-- FORM -->
+  <section id="viewForm" class="panel" hidden aria-labelledby="formTitle">
+    <div class="tabs" role="tablist" aria-label="Mod değiştir" id="formTabs"></div>
+    <form class="card" id="form" novalidate autocomplete="off">
+      <div class="kicker" id="formKicker"></div>
+      <h2 class="title" id="formTitle"></h2>
+      <p class="sub" id="formSub"></p>
+
+      <div id="errBox" class="errbox" role="alert" hidden></div>
+
+      <div class="grid2">
+        <div class="field"><label for="fName">Adın</label><input type="text" id="fName" maxlength="40" autocomplete="off" placeholder="Örn. Deniz" /></div>
+        <div class="field"><label for="fSurname">Soyadın</label><input type="text" id="fSurname" maxlength="40" autocomplete="off" placeholder="Örn. Arslan" /></div>
+      </div>
+
+      <div class="field" data-for="sehna hasnen">
+        <label for="fBirth">Doğum tarihi</label>
+        <input type="date" id="fBirth" min="1900-01-01" />
+        <span class="hint">Gelecekte bir tarih seçilemez.</span>
+      </div>
+
+      <fieldset class="extra" data-for="hasnen">
+        <legend>EK BİLGİLER · EN AZ 1 ALAN</legend>
+
+        <div class="grp"><span>01</span> — Doğum yeri</div>
+        <div class="grid2">
+          <div class="field"><label for="fCountry">Ülke</label><input type="text" id="fCountry" maxlength="60" autocomplete="off" placeholder="Türkiye" /></div>
+          <div class="field"><label for="fCity">İl</label><input type="text" id="fCity" maxlength="60" autocomplete="off" placeholder="Van" /></div>
+        </div>
+        <p class="hint" style="margin:-8px 0 18px;font-size:.78rem;color:#7d7285">Ülke ve il birlikte doldurulmalıdır.</p>
+
+        <div class="grp"><span>02</span> — Doğum saati</div>
+        <div class="field">
+          <input type="text" class="mono" id="fTime" inputmode="numeric" maxlength="5" placeholder="03:15" aria-label="Doğum saati (SS:DD)" />
+          <span class="hint">24 saat biçimi, örneğin 03:15. Bilmiyorsan boş bırakabilirsin.</span>
+        </div>
+
+        <div class="grp"><span>03</span> — En sevdiğin renk</div>
+        <div class="colors" id="colorGrid" role="radiogroup" aria-label="En sevdiğin renk"></div>
+        <p class="hint" style="margin:-4px 0 18px;font-size:.78rem;color:#7d7285">Yalnızca bir renk seçilebilir. Seçimi kaldırmak için renge tekrar dokun.</p>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" class="btn primary" id="submitBtn">Hesaplamayı başlat</button>
+        <button type="button" class="btn ghost" id="resetBtn">Temizle</button>
+      </div>
+    </form>
+    <div class="cta" style="margin-top:20px"><button class="btn ghost small" id="backHome">← Modlara dön</button></div>
+  </section>
+
+  <!-- LOADER -->
+  <section id="viewLoad" hidden aria-live="polite">
+    <div class="loader">
+      <div class="bar"><i></i></div>
+      <p>KAYIT OLUŞTURULUYOR...</p>
+      <p>HEXTAGON İNDEKSİ OKUNUYOR...</p>
+      <p>SONUÇ HAZIRLANDI. <span class="cursor"></span></p>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="viewResult" class="panel" hidden aria-live="polite">
+    <div id="resultMount"></div>
+    <div class="switcher">
+      <div class="lbl">BAŞKA MODLA HESAPLA</div>
+      <div class="res-actions" id="switchBtns"></div>
+    </div>
+    <div class="res-actions" style="margin-top:14px">
+      <button class="btn ghost small" id="editBtn">Bilgileri düzenle</button>
+      <button class="btn ghost small" id="newBtn">Yeni kayıt · Temizle</button>
+    </div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section class="archive" id="arsiv" aria-labelledby="archH">
+    <h2 class="sec" id="archH">ARŞİV DETAYLARI</h2>
+    <p class="sec-sub">Sistemin sabit indeksleri ve kuralları. Her başlık açılıp kapanabilir.</p>
+
+    <div class="acc">
+      <details id="hakkinda">
+        <summary>Sistem nasıl çalışır?</summary>
+        <div class="body">
+          <p>Üç mod aynı çekirdeği kullanır. Her mod, çekirdeğin üzerine biraz daha fazla bilgi ekler.</p>
+          <p><b style="color:var(--text)">Hes</b> — yalnızca ad ve soyad. Harf değerlerinden kurgusal ortalama yaşam süresi.</p>
+          <p><b style="color:var(--text)">Sehna</b> — Hes + doğum tarihi. Takvim üzerinden kalan yıl, ay ve gün.</p>
+          <p><b style="color:var(--text)">Hasnen</b> — Sehna + ek bilgiler. Kurgusal hedef tarih, canlı geri sayım ve 31 sabit kayıttan biri.</p>
+          <code class="formula">S = Σ Vᵢ      H = S / N
+X = (H − 15) / 14
+Y = clamp((N − 10) / 10, −1, 1)
+L = clamp(round(75 + 14X + 2Y), 50, 100)</code>
+          <p>Hasnen için: <code>P = (FNV1a(ülke|il) mod 401)/100 − 2</code> ve <code>C = ((I − 10.5)/9.5) × 1.5</code>.</p>
+          <code class="formula">L_H = clamp(round(L + P + C), 50, 100)</code>
+          <p>Boş bırakılan ek alanların katsayısı sıfırdır. Doğum saati yalnızca geri sayımın hedef saatini belirler.</p>
+        </div>
+      </details>
+
+      <details id="gizlilik">
+        <summary>Gizlilik</summary>
+        <div class="body">
+          <p>Bütün hesaplamalar yalnızca cihazında, tarayıcıda yapılır. Hiçbir bilgi sunucuya gönderilmez.</p>
+          <p>Bilgilerin saklanmaz; çerez, hesap veya izleme yoktur. Sayfayı yenilediğinde tüm form verisi silinir. “Yeni kayıt” düğmesi de aynı işi tek dokunuşla yapar.</p>
+          <p>Yazı tipleri harici bir yazı tipi servisinden yüklenir; bu istek kişisel bilgi içermez. Yüklenemezse sistem yazı tipleri kullanılır.</p>
+        </div>
+      </details>
+
+      <details>
+        <summary>Hextagon harf indeksi (29)</summary>
+        <div class="body">
+          <p>Türk alfabesinin her harfi sabit, benzersiz bir değer taşır. Büyük/küçük harf fark etmez; boşluk ve noktalama sayılmaz.</p>
+          <div class="chips" id="alphaChips"></div>
+          <p style="margin-top:12px">Türkçe alfabede olmayan harfler için ayrı, sabit bir ek tablo kullanılır:</p>
+          <div class="chips" id="extraChips"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>Renk indeksi (20)</summary>
+        <div class="body">
+          <p>Renk katsayısı yalnızca indeks numarasına bağlıdır; görünen HEX değeri hesabı etkilemez.</p>
+          <div class="chips" id="colorChips"></div>
+        </div>
+      </details>
+
+      <details>
+        <summary>31 sabit kayıt sınıfı</summary>
+        <div class="body">
+          <p>Kayıt, doğum gününün ay içindeki gün numarasıyla eşleşir. Ay ve yıl seçimi etkilemez.</p>
+          <ul class="reclist" id="recList"></ul>
+        </div>
+      </details>
+
+      <details id="testsBox">
+        <summary>Deterministik testler</summary>
+        <div class="body">
+          <p>Sistemin kuralları tarayıcıda otomatik olarak sınanabilir.</p>
+          <button class="btn ghost small" id="runTests" style="margin-top:10px">Testleri çalıştır</button>
+          <ul class="tests" id="testOut"></ul>
+        </div>
+      </details>
+
+      <details>
+        <summary>Sürüm ve yapılandırma</summary>
+        <div class="body">
+          <code class="formula" id="cfgOut"></code>
+          <p>Harf indeksleri, renk ID’leri ve 31 kaydın sıralaması bu algoritma sürümünde sabittir.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="logo">HEXTAGON</div>
+    <p>Üretilen yaşam süreleri, tarihler ve kayıt sınıflandırmaları tamamen kurgusaldır. Eğlence amaçlı bir simülasyondur.</p>
+    <p style="font-family:var(--mono);font-size:.72rem;opacity:.7">HEX 1.0.0 · Tarayıcıda çalışır · Sunucu gerektirmez</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================================
+   CONFIG — algoritma sürümü ve sabitler
+   ===================================================================== */
+const HEX_CONFIG = Object.freeze({
+  version: '1.0.0', minLifespan: 50, maxLifespan: 100, baseLifespan: 75,
+  hextagonWeight: 14, nameLengthWeight: 2, recordCount: 31, colorCount: 20
+});
+
+/* =====================================================================
+   DATA — sabit indeksler (değiştirilmez)
+   ===================================================================== */
+const ALPHABET = Object.freeze({
+  A:5,B:10,C:3,'Ç':21,D:8,E:14,F:1,G:25,'Ğ':6,H:18,I:12,'İ':27,J:4,K:22,L:9,M:16,N:2,O:24,'Ö':11,
+  P:19,R:7,S:28,'Ş':13,T:20,U:26,'Ü':15,V:23,Y:17,Z:29
+});
+const ALPHABET_ORDER = ['A','B','C','Ç','D','E','F','G','Ğ','H','I','İ','J','K','L','M','N','O','Ö','P','R','S','Ş','T','U','Ü','V','Y','Z'];
+// Türk alfabesinde olmayan harfler için sabit ek tablo
+const EXTRA_ALPHABET = Object.freeze({ Q:15, W:19, X:11 });
+
+const COLORS = Object.freeze([
+  {id:1,name:'Siyah',hex:'#171717'},{id:2,name:'Beyaz',hex:'#F5F5F5'},{id:3,name:'Gri',hex:'#808080'},
+  {id:4,name:'Kırmızı',hex:'#C62828'},{id:5,name:'Bordo',hex:'#800020'},{id:6,name:'Turuncu',hex:'#EF6C00'},
+  {id:7,name:'Sarı',hex:'#FBC02D'},{id:8,name:'Altın',hex:'#D4AF37'},{id:9,name:'Yeşil',hex:'#2E7D32'},
+  {id:10,name:'Zümrüt',hex:'#009B77'},{id:11,name:'Turkuaz',hex:'#26A69A'},{id:12,name:'Açık mavi',hex:'#64B5F6'},
+  {id:13,name:'Mavi',hex:'#1565C0'},{id:14,name:'Lacivert',hex:'#1A237E'},{id:15,name:'Mor',hex:'#7E57C2'},
+  {id:16,name:'Eflatun',hex:'#BA68C8'},{id:17,name:'Pembe',hex:'#EC407A'},{id:18,name:'Gül kurusu',hex:'#B76E79'},
+  {id:19,name:'Kahverengi',hex:'#795548'},{id:20,name:'Gümüş',hex:'#B0BEC5'}
+]);
+
+const DEATH_RECORDS = Object.freeze([
+  [1,'Doğal nedenler','Yaşam döngüsünün olağan akışıyla kapanan kayıt.'],
+  [2,'İleri yaşa bağlı doğal nedenler','İleri yaşın getirdiği olağan sürecin arşiv notu.'],
+  [3,'Bilinmeyen sağlık nedeni','Sağlık kaynaklı, ayrıntısı arşivde yer almayan kayıt.'],
+  [4,'Kalp-damar kaynaklı doğal neden','Dolaşım sistemiyle ilişkilendirilen genel sınıflandırma.'],
+  [5,'Solunum sistemi komplikasyonu','Solunum sistemine dair genel arşiv notu.'],
+  [6,'Nörolojik sağlık komplikasyonu','Sinir sistemiyle ilişkili genel sınıflandırma.'],
+  [7,'Enfeksiyon kaynaklı komplikasyon','Bulaşıcı süreçle ilişkilendirilen genel kayıt.'],
+  [8,'Metabolik sağlık komplikasyonu','Vücut dengesiyle ilgili genel sağlık sınıfı.'],
+  [9,'Genetik faktörlerle ilişkili neden','Kalıtsal etkenlerle ilişkilendirilen genel not.'],
+  [10,'Kronik sağlık durumuna bağlı komplikasyon','Uzun süreli sağlık durumuna bağlı genel sınıf.'],
+  [11,'Uyku sırasında gerçekleşen doğal neden','Dinlenme sürecinde kaydedilen sakin bir sınıflandırma.'],
+  [12,'Tedavi süreciyle ilişkili komplikasyon','Tıbbi bakım sürecine bağlı genel arşiv notu.'],
+  [13,'Ameliyat sonrası tıbbi komplikasyon','Tıbbi müdahale sonrası dönemle ilişkili genel not.'],
+  [14,'Ani ve açıklanamayan sağlık olayı','Önceden belirtisi kayda geçmemiş genel sağlık sınıfı.'],
+  [15,'Sınıflandırılamayan doğal neden','Doğal kategoriye girip alt sınıfı belirlenemeyen kayıt.'],
+  [16,'Çevresel koşullarla ilişkili olay','Çevresel etkenlerle ilişkilendirilen genel sınıf.'],
+  [17,'Aşırı hava koşullarıyla ilişkili olay','Mevsimsel veya iklimsel koşullarla ilişkili genel not.'],
+  [18,'Doğal afet kaydı','Doğa kaynaklı büyük ölçekli olaylara ait genel kayıt.'],
+  [19,'Trafik kazası','Karayoluyla ilişkili genel kaza sınıfı.'],
+  [20,'Ev kazası','Konut içinde yaşanan genel kaza sınıfı.'],
+  [21,'İş kazası','Çalışma ortamıyla ilişkili genel kaza sınıfı.'],
+  [22,'Spor kazası','Spor faaliyetleriyle ilişkili genel kaza sınıfı.'],
+  [23,'Su kaynaklı kaza','Su ortamıyla ilişkili genel kaza sınıfı.'],
+  [24,'Elektrik kaynaklı kaza','Elektrik düzeneğiyle ilişkili genel kaza sınıfı.'],
+  [25,'Yangınla ilişkili kaza','Yangınla ilişkili genel kaza sınıfı.'],
+  [26,'Teknik sistem arızasıyla ilişkili kaza','Makine veya sistem kaynaklı genel kaza sınıfı.'],
+  [27,'Ulaşım olayı','Taşıt ve yolculukla ilişkili genel sınıf.'],
+  [28,'Kamu alanında yaşanan kaza','Ortak kullanım alanlarında kaydedilen genel kaza sınıfı.'],
+  [29,'Nedeni belirlenemeyen dış etken','Dış etken olduğu bilinen ama nedeni açıklanamayan kayıt.'],
+  [30,'Kayıp veya eksik arşiv kaydı','Arşivde sayfası eksik veya kayıp olan dosya.'],
+  [31,'Sınıflandırılmamış kayıt','Hiçbir sınıfa yerleştirilmemiş son kayıt.']
+].map(r => Object.freeze({ id:r[0], title:r[1], desc:r[2] })));
+
+/* =====================================================================
+   CORE — normalize, hextagon, lifespan, hashing
+   ===================================================================== */
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const pad = (n, l = 2) => String(n).padStart(l, '0');
+
+function cleanText(s) { return String(s == null ? '' : s).normalize('NFC').replace(/\s+/g, ' ').trim(); }
+
+const FOLD = { 'â':'a','ê':'e','î':'i','ô':'o','û':'u','Â':'A','Ê':'E','Î':'İ','Ô':'O','Û':'U' };
+// Metinden yalnızca tanınan harfleri çıkarır (Türkçe büyük harf dönüşümüyle)
+function letters(s) {
+  const folded = cleanText(s).replace(/[âêîôûÂÊÎÔÛ]/g, c => FOLD[c]);
+  const up = folded.toLocaleUpperCase('tr');
+  const out = [];
+  for (const ch of up) { if (ALPHABET[ch] !== undefined || EXTRA_ALPHABET[ch] !== undefined) out.push(ch); }
+  return out;
+}
+const letterValue = ch => ALPHABET[ch] !== undefined ? ALPHABET[ch] : EXTRA_ALPHABET[ch];
+
+function fnv1a32(str) {
+  const bytes = new TextEncoder().encode(str);
+  let h = 0x811c9dc5;
+  for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+  return h >>> 0;
+}
+function placeKey(country, city) {
+  return (cleanText(country) + '|' + cleanText(city)).normalize('NFC').toLocaleLowerCase('tr');
+}
+
+function computeHes(name, surname) {
+  const chars = letters(name).concat(letters(surname));
+  const N = chars.length;
+  const S = chars.reduce((a, c) => a + letterValue(c), 0);
+  const H = S / N;
+  const X = (H - 15) / 14;
+  const Y = clamp((N - 10) / 10, -1, 1);
+  const raw = HEX_CONFIG.baseLifespan + HEX_CONFIG.hextagonWeight * X + HEX_CONFIG.nameLengthWeight * Y;
+  const L = clamp(Math.round(raw), HEX_CONFIG.minLifespan, HEX_CONFIG.maxLifespan);
+  return { S, N, H, X, Y, raw, L };
+}
+
+/* =====================================================================
+   DATE UTILS — takvim tabanlı hesaplar
+   ===================================================================== */
+const isLeap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+const dim = (y, m0) => [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m0];
+
+function parseISODate(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo - 1)) return null;
+  return { y, m: mo, d };
+}
+function parseTime(s) {
+  const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(s || '');
+  return m ? { h: +m[1], mi: +m[2] } : null;
+}
+function todayISO(now) { now = now || new Date(); return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()); }
+
+// Doğum tarihi + L yıl. 29 Şubat: hedef yıl artık değilse 28 Şubat.
+function targetDate(birth, years, h, mi) {
+  const y = birth.y + years;
+  let d = birth.d;
+  if (birth.m === 2 && d === 29 && !isLeap(y)) d = 28;
+  return new Date(y, birth.m - 1, d, h || 0, mi || 0, 0, 0);
+}
+function addMonths(date, n) {
+  const total = date.getFullYear() * 12 + date.getMonth() + n;
+  const y = Math.floor(total / 12), m = ((total % 12) + 12) % 12;
+  const d = Math.min(date.getDate(), dim(y, m));
+  return new Date(y, m, d, date.getHours(), date.getMinutes(), date.getSeconds(), 0);
+}
+// from -> to arası takvim farkı (negatif asla dönmez)
+function calendarDiff(from, to) {
+  const zero = { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0 };
+  if (to <= from) return zero;
+  let tm = (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth());
+  if (addMonths(from, tm) > to) tm--;
+  const base = addMonths(from, tm);
+  let rem = Math.floor((to - base) / 1000);
+  const d = Math.floor(rem / 86400); rem -= d * 86400;
+  const h = Math.floor(rem / 3600); rem -= h * 3600;
+  const mi = Math.floor(rem / 60);
+  return { y: Math.floor(tm / 12), mo: tm % 12, d, h, mi, s: rem - mi * 60 };
+}
+function ageOn(birth, now) {
+  let a = now.getFullYear() - birth.y;
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  if (md < birth.m * 100 + birth.d) a--;
+  return a;
+}
+const fmtDate = d => pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear();
+
+/* =====================================================================
+   MODES
+   ===================================================================== */
+function modeHes(inp) {
+  const hes = computeHes(inp.name, inp.surname);
+  return { mode: 'hes', hes, L: hes.L, code: 'HES-' + pad(hes.S, 6) };
+}
+function modeSehna(inp, now) {
+  now = now || new Date();
+  const hes = computeHes(inp.name, inp.surname);
+  const birth = parseISODate(inp.birth);
+  const age = ageOn(birth, now);
+  const target = targetDate(birth, hes.L, 0, 0);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = calendarDiff(today, target);
+  return { mode: 'sehna', hes, L: hes.L, age, simple: hes.L - age, diff, passed: target <= today, code: 'SHN-' + pad(birth.d, 6) };
+}
+function modeHasnen(inp) {
+  const hes = computeHes(inp.name, inp.surname);
+  const birth = parseISODate(inp.birth);
+  let P = 0, C = 0, hash = null, color = null;
+  if (inp.country && inp.city) { hash = fnv1a32(placeKey(inp.country, inp.city)); P = (hash % 401) / 100 - 2; }
+  if (inp.colorId) { color = COLORS.find(c => c.id === inp.colorId); C = ((color.id - 10.5) / 9.5) * 1.5; }
+  const LH = clamp(Math.round(hes.L + P + C), HEX_CONFIG.minLifespan, HEX_CONFIG.maxLifespan);
+  const t = parseTime(inp.time) || { h: 0, mi: 0 };
+  const target = targetDate(birth, LH, t.h, t.mi);
+  const record = DEATH_RECORDS[birth.d - 1];
+  return { mode: 'hasnen', hes, L: hes.L, P, C, hash, color, LH, target, record, usedPlace: hash !== null, usedColor: !!color, code: 'HSN-' + pad(birth.d, 6) };
+}
+
+/* =====================================================================
+   VALIDATION
+   ===================================================================== */
+function validate(mode, v, now) {
+  const errs = [];
+  const add = (field, msg) => errs.push({ field, msg });
+  const nameOk = s => cleanText(s) && !/\d/.test(s) && letters(s).length > 0;
+  if (!cleanText(v.name)) add('fName', 'Ad boş bırakılamaz.'); else if (!nameOk(v.name)) add('fName', 'Ad en az bir harf içermeli ve rakam içermemelidir.');
+  if (!cleanText(v.surname)) add('fSurname', 'Soyad boş bırakılamaz.'); else if (!nameOk(v.surname)) add('fSurname', 'Soyad en az bir harf içermeli ve rakam içermemelidir.');
+  if (mode !== 'hes') {
+    if (!v.birth) add('fBirth', 'Doğum tarihini seç.');
+    else {
+      const b = parseISODate(v.birth);
+      if (!b) add('fBirth', 'Doğum tarihi geçersiz.');
+      else if (b.y < 1900) add('fBirth', 'Doğum tarihi 1900 veya sonrası olmalı.');
+      else if (v.birth > todayISO(now)) add('fBirth', 'Doğum tarihi gelecekte olamaz.');
+    }
+  }
+  if (mode === 'hasnen') {
+    const hasC = cleanText(v.country), hasCity = cleanText(v.city);
+    const placeOk = hasC && hasCity;
+    const timeRaw = v.time.trim();
+    if ((hasC && !hasCity) || (!hasC && hasCity)) {
+      add(hasC ? 'fCity' : 'fCountry', 'Doğum yerinde ülke ve il birlikte girilmelidir.');
+      if (hasC && !hasCity) {} 
+    }
+    if (timeRaw && !parseTime(timeRaw)) add('fTime', 'Geçersiz saat. 24 saat biçiminde gir (örn. 03:15).');
+    const anyExtra = placeOk || timeRaw || v.colorId;
+    if (!anyExtra && !(hasC || hasCity)) add('extra', 'Ek bilgilerden en az birini doldur: doğum yeri, doğum saati veya renk.');
+  }
+  return errs;
+}
+
+/* =====================================================================
+   SELF TESTS
+   ===================================================================== */
+function runSelfTests() {
+  const T = [];
+  const t = (name, fn) => { let ok = false; try { ok = !!fn(); } catch (e) { ok = false; } T.push({ name, ok }); };
+  const base = { name: 'Deniz', surname: 'Arslan', birth: '2001-05-14', country: '', city: '', time: '', colorId: 0 };
+  t('Aynı isim iki kez aynı yaşam süresini verir', () => computeHes('Deniz', 'Arslan').L === computeHes('Deniz', 'Arslan').L);
+  t('Büyük/küçük harf sonucu değiştirmez', () => computeHes('deniz', 'arslan').S === computeHes('DENİZ', 'ARSLAN').S);
+  t('Örnek: S=136, N=11, L=73', () => { const h = computeHes('Deniz', 'Arslan'); return h.S === 136 && h.N === 11 && h.L === 73; });
+  t('Türkçe karakterler doğru tanınır (ı≠i, ş, ğ, ç, ö, ü)', () => letters('ıiŞğçöü').join('') === 'Iİ' + 'ŞĞÇÖÜ' && letterValue('I') === 12 && letterValue('İ') === 27);
+  t('Aynı doğum günü aynı kayıt sınıfını verir', () => modeHasnen({ ...base, birth: '1990-01-14', colorId: 3 }).record.id === modeHasnen({ ...base, birth: '2010-11-14', colorId: 9 }).record.id);
+  t('31. gün 31 numaralı kaydı seçer', () => modeHasnen({ ...base, birth: '2000-12-31', colorId: 1 }).record.id === 31);
+  t('Renk değişince yalnızca renk katsayısı etkilenir', () => { const a = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', colorId: 2 }), b = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', colorId: 19 }); return a.P === b.P && a.L === b.L && a.C !== b.C; });
+  t('Doğum saati değişince hedef saat değişir', () => { const a = modeHasnen({ ...base, time: '03:15' }), b = modeHasnen({ ...base, time: '19:35' }); return a.target.getHours() === 3 && a.target.getMinutes() === 15 && b.target.getHours() === 19 && b.target.getMinutes() === 35; });
+  t('Boş doğum saati 00:00 üretir', () => { const a = modeHasnen({ ...base, colorId: 5 }); return a.target.getHours() === 0 && a.target.getMinutes() === 0; });
+  t('Hes ve Sehna aynı temel yaşam süresini verir', () => modeHes(base).L === modeSehna(base).L);
+  t('Ek katsayı olmadan Hasnen, Hes sonucunu değiştirmez', () => modeHasnen(base).LH === modeHes(base).L);
+  t('FNV-1a("türkiye|van") = 3229633721, P = −0.28', () => { const h = fnv1a32('türkiye|van'); return h === 3229633721 && Math.abs((h % 401) / 100 - 2 + 0.28) < 1e-9; });
+  t('Örnek Hasnen: C=1.5, L_H=74, hedef 14.05.2075', () => { const r = modeHasnen({ ...base, country: 'Türkiye', city: 'Van', time: '03:15', colorId: 20 }); return r.C === 1.5 && r.LH === 74 && fmtDate(r.target) === '14.05.2075' && r.record.id === 14; });
+  t('Sehna örneği: 47 yıl 5 ay 16 gün', () => { const r = modeSehna(base, new Date(2026, 10, 28, 12, 0, 0)); return r.diff.y === 47 && r.diff.mo === 5 && r.diff.d === 16; });
+  t('29 Şubat doğumu: artık olmayan hedef yıl 28 Şubat olur', () => { const d = targetDate({ y: 2000, m: 2, d: 29 }, 73, 0, 0); return d.getMonth() === 1 && d.getDate() === 28; });
+  t('Geçmiş hedefte sayaç negatif göstermez', () => { const z = calendarDiff(new Date(2030, 0, 1), new Date(2020, 0, 1)); return Object.values(z).every(v => v === 0); });
+  t('Gelecekteki doğum tarihi reddedilir', () => validate('sehna', { ...base, birth: '2999-01-01', time: '' }, new Date()).some(e => e.field === 'fBirth'));
+  t('Hasnen: üç ek alan boşsa engellenir', () => validate('hasnen', base, new Date()).some(e => e.field === 'extra'));
+  t('Hasnen: ülke var, il yoksa geçersiz', () => validate('hasnen', { ...base, country: 'Türkiye' }, new Date()).some(e => e.field === 'fCity'));
+  t('Hasnen: yalnızca saat / yalnızca renk geçerli', () => validate('hasnen', { ...base, time: '03:15' }, new Date()).length === 0 && validate('hasnen', { ...base, colorId: 4 }, new Date()).length === 0);
+  t('Geçersiz saat reddedilir (25:00)', () => validate('hasnen', { ...base, time: '25:00' }, new Date()).some(e => e.field === 'fTime'));
+  return T;
+}
+
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fix = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toFixed(d);
+const sgn = (n, d = 2) => (n >= 0 ? '+' : '−') + fix(Math.abs(n), d);
+
+const ICONS = {
+  hes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 2.5l8 4.6v9.8l-8 4.6-8-4.6V7.1z"/><path d="M9 15.5l3-7 3 7M10 13.3h4" stroke-linecap="round"/></svg>',
+  sehna: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 21h12M7 3c0 5 5 5 5 9s-5 4-5 9M17 3c0 5-5 5-5 9s5 4 5 9"/></svg>',
+  hasnen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 001 1h12a1 1 0 001-1V9M10 13h4"/></svg>'
+};
+const MODES = {
+  hes: { no: '01', title: 'HES', desc: 'Adının harflerinden kurgusal ortalama yaşam süresi.', need: 'AD · SOYAD', kicker: 'HES · 01', head: 'Basit hesaplama', sub: 'Hesaplamanın başlatılması için kimlik bilgilerini gir.', cta: 'Hesaplamayı başlat' },
+  sehna: { no: '02', title: 'SEHNA', desc: 'Yaşam süresinden mevcut yaşı çıkar; kalan yıl, ay ve günü gör.', need: 'AD · SOYAD · DOĞUM TARİHİ', kicker: 'SEHNA · 02', head: 'Yaşam hesaplama', sub: 'Ad, soyad ve doğum tarihinle kalan süreyi hesapla.', cta: 'Kalan süreyi hesapla' },
+  hasnen: { no: '03', title: 'HASNEN', desc: 'Hedef tarih, canlı geri sayım ve 31 sabit kayıttan biri.', need: 'TEMEL BİLGİLER + EN AZ 1 EK BİLGİ', kicker: 'HASNEN · 03', head: 'Ayrıntılı arşiv kaydı', sub: 'Temel bilgilere en az bir ek bilgi ekleyerek arşiv kaydını oluştur.', cta: 'Arşiv kaydını oluştur' }
+};
+
+let state = { view: 'home', mode: 'hes', timer: null, loadTimer: null };
+
+// ---- Mod kartları
+function renderCards() {
+  $('modeCards').innerHTML = Object.keys(MODES).map(k => {
+    const m = MODES[k];
+    return '<button type="button" class="mode" role="radio" aria-checked="' + (state.mode === k) + '" data-mode="' + k + '">' +
+      '<span class="tick" aria-hidden="true"></span><span class="no">' + m.no + '</span>' +
+      '<span class="ico" aria-hidden="true">' + ICONS[k] + '</span><h3>' + m.title + '</h3><p>' + m.desc + '</p>' +
+      '<span class="need">' + m.need + '</span></button>';
+  }).join('');
+}
+$('modeCards').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b) return;
+  state.mode = b.dataset.mode; renderCards();
+});
+
+// ---- Renk ızgarası
+$('colorGrid').innerHTML = COLORS.map(c =>
+  '<button type="button" class="sw" role="radio" aria-checked="false" data-color="' + c.id + '" aria-label="' + c.name + '">' +
+  '<i style="background:' + c.hex + '"></i>' + c.name + '<small>' + pad(c.id) + '</small></button>').join('');
+let colorId = 0;
+function setColor(id) {
+  colorId = id;
+  document.querySelectorAll('.sw').forEach(s => s.setAttribute('aria-checked', String(+s.dataset.color === id)));
+  $('colorGrid').classList.remove('invalid');
+}
+$('colorGrid').addEventListener('click', e => {
+  const b = e.target.closest('.sw'); if (!b) return;
+  const id = +b.dataset.color; setColor(colorId === id ? 0 : id);
+});
+
+// ---- Saat maskesi
+$('fTime').addEventListener('input', e => {
+  let d = e.target.value.replace(/\D/g, '').slice(0, 4);
+  if (e.inputType === 'deleteContentBackward' && e.target.value.length === 2 && d.length === 2) { e.target.value = d; return; }
+  e.target.value = d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+  e.target.classList.remove('invalid');
+});
+['fName', 'fSurname', 'fBirth', 'fCountry', 'fCity'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('invalid')));
+$('fBirth').max = todayISO();
+
+// ---- Görünüm yönetimi
+function show(view) {
+  state.view = view;
+  ['Home', 'Form', 'Load', 'Result'].forEach(v => { $('view' + v).hidden = (v.toLowerCase() !== view); });
+  if (view !== 'result' && state.timer) { clearInterval(state.timer); state.timer = null; }
+  window.scrollTo({ top: 0 });
+}
+function applyMode() {
+  const m = MODES[state.mode];
+  $('formKicker').textContent = m.kicker; $('formTitle').textContent = m.head.toUpperCase();
+  $('formSub').textContent = m.sub; $('submitBtn').textContent = m.cta;
+  document.querySelectorAll('[data-for]').forEach(el => { el.hidden = !el.dataset.for.split(' ').includes(state.mode); });
+  $('formTabs').innerHTML = Object.keys(MODES).map(k =>
+    '<button type="button" class="tab" role="tab" aria-selected="' + (k === state.mode) + '" data-tab="' + k + '">' + MODES[k].title + '</button>').join('');
+  $('fBirth').max = todayISO();
+  clearErrors();
+}
+$('formTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { state.mode = b.dataset.tab; renderCards(); applyMode(); } });
+function openForm(mode) { if (mode) state.mode = mode; renderCards(); applyMode(); show('form'); }
+$('startBtn').addEventListener('click', () => openForm());
+$('backHome').addEventListener('click', () => show('home'));
+$('logoLink').addEventListener('click', e => { e.preventDefault(); show('home'); closeNav(); });
+document.querySelector('[data-go="home"]').addEventListener('click', e => { e.preventDefault(); show('home'); closeNav(); });
+
+// ---- Menü
+function closeNav() { $('nav').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false'); }
+$('burger').addEventListener('click', () => {
+  const o = $('nav').classList.toggle('open'); $('burger').setAttribute('aria-expanded', String(o));
+});
+document.querySelectorAll('nav.main a[href^="#a"], nav.main a[href^="#h"], nav.main a[href^="#g"]').forEach(a => a.addEventListener('click', () => {
+  closeNav();
+  const id = a.getAttribute('href').slice(1); const el = $(id);
+  if (el && el.tagName === 'DETAILS') el.open = true;
+}));
+
+// ---- Hatalar
+function clearErrors() {
+  $('errBox').hidden = true; $('errBox').innerHTML = '';
+  document.querySelectorAll('input.invalid').forEach(i => i.classList.remove('invalid'));
+  $('colorGrid').classList.remove('invalid');
+}
+function showErrors(errs) {
+  clearErrors();
+  $('errBox').innerHTML = '<b>EKSİK VEYA HATALI ALAN</b><ul>' + errs.map(e => '<li>' + esc(e.msg) + '</li>').join('') + '</ul>';
+  $('errBox').hidden = false;
+  errs.forEach(e => { if (e.field === 'extra') $('colorGrid').classList.add('invalid'); else $(e.field).classList.add('invalid'); });
+  const first = errs.find(e => e.field !== 'extra');
+  if (first) $(first.field).focus({ preventScroll: true });
+  $('errBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ---- Form okuma / temizleme
+function readForm() {
+  return {
+    name: $('fName').value, surname: $('fSurname').value, birth: $('fBirth').value,
+    country: cleanText($('fCountry').value), city: cleanText($('fCity').value),
+    time: $('fTime').value.trim(), colorId
+  };
+}
+function resetForm() {
+  ['fName', 'fSurname', 'fBirth', 'fCountry', 'fCity', 'fTime'].forEach(id => { $(id).value = ''; });
+  setColor(0); clearErrors();
+}
+$('resetBtn').addEventListener('click', () => { resetForm(); $('fName').focus(); });
+
+// ---- Gönderim
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = readForm();
+  const errs = validate(state.mode, v, new Date());
+  if (errs.length) { showErrors(errs); return; }
+  clearErrors();
+  show('load');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  clearTimeout(state.loadTimer);
+  state.loadTimer = setTimeout(() => {
+    let r;
+    if (state.mode === 'hes') r = modeHes(v);
+    else if (state.mode === 'sehna') r = modeSehna(v, new Date());
+    else r = modeHasnen(v);
+    r.owner = (cleanText(v.name) + ' ' + cleanText(v.surname)).toLocaleUpperCase('tr');
+    renderResult(r);
+    show('result');
+  }, reduce ? 50 : 1300);
+});
+
+// ---- Sonuç
+function breakdown(r) {
+  const h = r.hes;
+  let s = 'S  = ' + h.S + '        (harf değerleri toplamı)\nN  = ' + h.N + '         (harf sayısı)\nH  = ' + fix(h.H, 4) + '   (ortalama)\nX  = ' + sgn(h.X, 4) + '  (Hextagon katsayısı)\nY  = ' + sgn(h.Y, 2) + '    (uzunluk katsayısı)\nL  = round(75 ' + (h.X * 14 >= 0 ? '+ ' : '− ') + fix(Math.abs(h.X * 14), 4) + ' ' + (h.Y * 2 >= 0 ? '+ ' : '− ') + fix(Math.abs(h.Y * 2), 2) + ') = ' + h.L;
+  if (r.mode === 'sehna') s += '\n\nMevcut yaş A = ' + r.age + '\nBasit yıl farkı R = L − A = ' + r.simple;
+  if (r.mode === 'hasnen') {
+    s += '\n\nP  = ' + (r.usedPlace ? sgn(r.P, 2) + '  (doğum yeri)' : '0 (girilmedi)');
+    s += '\nC  = ' + (r.usedColor ? sgn(r.C, 2) + '  (renk indeksi ' + pad(r.color.id) + ')' : '0 (girilmedi)');
+    s += '\nL_H = round(' + h.L + ' ' + (r.P >= 0 ? '+ ' : '− ') + fix(Math.abs(r.P), 2) + ' ' + (r.C >= 0 ? '+ ' : '− ') + fix(Math.abs(r.C), 2) + ') = ' + r.LH;
+  }
+  return '<div class="calc"><details><summary>HESAP DÖKÜMÜ</summary><pre>' + esc(s) + '</pre></details></div>';
+}
+
+function renderResult(r) {
+  const mount = $('resultMount');
+  const head = '<div class="kicker">HEXTAGON · ' + MODES[r.mode].title + ' ' + (r.mode === 'hasnen' ? 'ARŞİVİ' : 'KAYDI') + '</div><div class="owner">' + esc(r.owner) + '</div>';
+  const stamp = '<div class="stamp"><b>KURGUSAL</b><br/>Tamamen kurgusal simülasyon sonucu. Gerçek bir tahmin değildir.</div>';
+  let html = '<article class="doc" aria-label="Sonuç kartı">' + head;
+
+  if (r.mode === 'hes') {
+    html += '<div class="big">' + r.L + '<small>YIL</small></div><div class="caption">Kurgusal ortalama yaşam süresi</div>' +
+      '<dl class="meta"><div><dt>Hesaplama kodu</dt><dd>' + r.code + '</dd></div><div><dt>Algoritma sürümü</dt><dd>HEX ' + HEX_CONFIG.version.slice(0, 3) + '</dd></div><div><dt>Kayıt durumu</dt><dd>Tamamlandı</dd></div></dl>' +
+      '<p class="note">Hes modunda doğum tarihi alınmaz; bu yüzden ölüm tarihi veya geri sayım gösterilmez.</p>';
+  }
+  if (r.mode === 'sehna') {
+    const d = r.diff;
+    html += '<div class="caption" style="margin-top:22px">Kurgusal kalan süre</div>' +
+      '<div class="units"><div class="unit"><b>' + pad(d.y) + '</b><span>YIL</span></div><div class="unit"><b>' + pad(d.mo) + '</b><span>AY</span></div><div class="unit"><b>' + pad(d.d) + '</b><span>GÜN</span></div></div>' +
+      '<dl class="meta"><div><dt>Ortalama yaşam süresi</dt><dd>' + r.L + ' yıl</dd></div><div><dt>Mevcut yaş</dt><dd>' + r.age + '</dd></div><div><dt>Kayıt kodu</dt><dd>' + r.code + '</dd></div></dl>' +
+      (r.passed ? '<p class="note">Kurgusal yaşam süresi aşıldığı için kalan süre sıfırda sabitlendi.</p>' : '');
+  }
+  if (r.mode === 'hasnen') {
+    html += '<div class="big" style="font-size:clamp(2rem,9vw,3.6rem)">' + fmtDate(r.target) + '</div><div class="caption">Kurgusal hedef tarihi</div>' +
+      '<div class="caption" style="margin-top:26px;color:var(--glow)">Hasnen · Geri sayım simülasyonu</div>' +
+      '<div class="units six" id="cd">' + ['YIL', 'AY', 'GÜN', 'SAAT', 'DAKİKA', 'SANİYE'].map((u, i) => '<div class="unit"><b data-u="' + i + '">00</b><span>' + u + '</span></div>').join('') + '</div>' +
+      '<div class="rec"><div class="no">' + r.code + ' · ' + r.record.id + '. KAYIT</div><h3>' + esc(r.record.title) + '</h3><p>' + esc(r.record.desc) + '</p></div>' +
+      '<dl class="meta"><div><dt>Kayıt numarası</dt><dd>' + r.code + '</dd></div><div><dt>Sınıflandırma</dt><dd>' + r.record.id + '. kayıt</dd></div><div><dt>Yaşam süresi hesabı</dt><dd>' + r.LH + ' yıl</dd></div></dl>';
+  }
+  html += breakdown(r) + stamp + '</article>';
+  mount.innerHTML = html;
+
+  // geçiş butonları
+  $('switchBtns').innerHTML = Object.keys(MODES).filter(k => k !== r.mode).map(k => '<button class="btn ghost small" data-sw="' + k + '">' + MODES[k].title + ' moduna geç</button>').join('');
+
+  if (r.mode === 'hasnen') {
+    const target = r.target;
+    const cells = mount.querySelectorAll('[data-u]');
+    const tick = () => {
+      const d = calendarDiff(new Date(), target);
+      const vals = [d.y, d.mo, d.d, d.h, d.mi, d.s];
+      cells.forEach((c, i) => { c.textContent = pad(vals[i]); });
+    };
+    tick();
+    if (state.timer) clearInterval(state.timer);
+    state.timer = setInterval(tick, 1000);
+  }
+}
+$('switchBtns').addEventListener('click', e => { const b = e.target.closest('[data-sw]'); if (b) { $('resultMount').innerHTML = ''; openForm(b.dataset.sw); } });
+$('editBtn').addEventListener('click', () => { $('resultMount').innerHTML = ''; openForm(); });
+$('newBtn').addEventListener('click', () => { $('resultMount').innerHTML = ''; resetForm(); openForm(); });
+
+// ---- Arşiv bölümü (statik içerik)
+$('alphaChips').innerHTML = ALPHABET_ORDER.map(l => '<div class="chip"><b>' + l + '</b>' + ALPHABET[l] + '</div>').join('');
+$('extraChips').innerHTML = Object.keys(EXTRA_ALPHABET).map(l => '<div class="chip"><b>' + l + '</b>' + EXTRA_ALPHABET[l] + '</div>').join('');
+$('colorChips').innerHTML = COLORS.map(c => '<div class="chip" style="grid-column:span 2;display:flex;gap:8px;align-items:center;justify-content:flex-start;padding:6px 10px"><i style="width:14px;height:14px;border-radius:50%;background:' + c.hex + ';border:1px solid rgba(255,255,255,.3);flex:none"></i><span><span style="color:var(--text)">' + c.name + '</span> · ' + pad(c.id) + '</span></div>').join('');
+$('recList').innerHTML = DEATH_RECORDS.map(r => '<li><span>' + pad(r.id) + '</span>' + esc(r.title) + '</li>').join('');
+$('cfgOut').textContent = JSON.stringify(HEX_CONFIG, null, 2);
+$('verBadge').textContent = 'HEX ' + HEX_CONFIG.version;
+$('runTests').addEventListener('click', () => {
+  const res = runSelfTests();
+  const pass = res.filter(r => r.ok).length;
+  $('testOut').innerHTML = res.map(r => '<li class="' + (r.ok ? 'ok' : 'no') + '"><span>' + (r.ok ? '✓' : '✗') + '</span><span>' + esc(r.name) + '</span></li>').join('') +
+    '<li style="margin-top:6px;color:var(--text)"><span></span><b>' + pass + ' / ' + res.length + ' test geçti</b></li>';
+});
+
+// Konsol erişimi
+window.HEXTAGON = { config: HEX_CONFIG, computeHes, modeHes, modeSehna, modeHasnen, calendarDiff, fnv1a32, runSelfTests };
+
+renderCards();
+applyMode();
+show('home');
+})();
+</script>
+</body>
+</html>
